@@ -1,13 +1,13 @@
 @import "tailwindcss";
 
 :root {
-  --bg-midnight: #090514;
+  --bg-obsidian: #0a0a0f;
 }
 
 html,
 body {
-  background-color: var(--bg-midnight);
-  color: #f8f5ff;
+  background-color: var(--bg-obsidian);
+  color: #f4f4f5;
   font-family: var(--font-sans), system-ui, sans-serif;
 }
 
@@ -21,86 +21,90 @@ body {
   height: 6px;
 }
 ::-webkit-scrollbar-track {
-  background: #090514;
+  background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: #3b1c63;
+  background: rgba(255, 255, 255, 0.14);
   border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #ff2e93;
+  background: rgba(255, 255, 255, 0.28);
 }
 
 .vice-markdown h1,
 .vice-markdown h2,
 .vice-markdown h3 {
-  font-weight: 700;
-  color: #00f0ff;
-  margin-top: 0.9rem;
-  margin-bottom: 0.4rem;
+  font-weight: 600;
+  color: #ffffff;
+  margin-top: 1.1rem;
+  margin-bottom: 0.45rem;
+  letter-spacing: -0.01em;
 }
-.vice-markdown h1 { font-size: 1.25rem; }
-.vice-markdown h2 { font-size: 1.1rem; }
-.vice-markdown h3 { font-size: 1rem; }
+.vice-markdown h1 { font-size: 1.2rem; }
+.vice-markdown h2 { font-size: 1.08rem; }
+.vice-markdown h3 { font-size: 0.98rem; }
 .vice-markdown p {
-  margin-bottom: 0.65rem;
-  line-height: 1.65;
+  margin-bottom: 0.75rem;
+  line-height: 1.7;
+  color: #e4e4e7;
 }
 .vice-markdown p:last-child { margin-bottom: 0; }
 .vice-markdown ul,
 .vice-markdown ol {
-  margin: 0.5rem 0 0.75rem 1.25rem;
+  margin: 0.5rem 0 0.85rem 1.25rem;
   list-style-position: outside;
+  color: #e4e4e7;
 }
 .vice-markdown ul { list-style-type: disc; }
 .vice-markdown ol { list-style-type: decimal; }
 .vice-markdown li {
-  margin-bottom: 0.3rem;
-  line-height: 1.55;
+  margin-bottom: 0.35rem;
+  line-height: 1.65;
 }
 .vice-markdown strong {
-  color: #ffd166;
-  font-weight: 700;
+  color: #ffffff;
+  font-weight: 600;
 }
 .vice-markdown a {
-  color: #00f0ff;
+  color: #38bdf8;
   text-decoration: underline;
+  text-underline-offset: 3px;
 }
 .vice-markdown code {
-  background: rgba(255, 46, 147, 0.14);
-  border: 1px solid rgba(255, 46, 147, 0.3);
-  color: #ff9ecd;
-  padding: 0.1rem 0.35rem;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: #f4f4f5;
+  padding: 0.12rem 0.38rem;
   border-radius: 0.35rem;
   font-size: 0.85em;
 }
 .vice-markdown pre {
-  background: #090514;
-  border: 1px solid rgba(0, 240, 255, 0.25);
-  padding: 0.75rem;
-  border-radius: 0.65rem;
+  background: #111118;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  padding: 0.85rem;
+  border-radius: 0.75rem;
   overflow-x: auto;
-  margin: 0.6rem 0;
+  margin: 0.75rem 0;
 }
 .vice-markdown pre code {
   background: transparent;
   border: none;
   padding: 0;
-  color: #e2d9f3;
 }
 .vice-markdown table {
   width: 100%;
   border-collapse: collapse;
-  margin: 0.75rem 0;
+  margin: 0.85rem 0;
   font-size: 0.875rem;
 }
 .vice-markdown th,
 .vice-markdown td {
-  border: 1px solid rgba(255, 255, 255, 0.15);
-  padding: 0.45rem 0.65rem;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  padding: 0.5rem 0.75rem;
   text-align: left;
 }
 .vice-markdown th {
-  background: rgba(255, 46, 147, 0.18);
-  color: #ffd166;
+  background: rgba(255, 255, 255, 0.05);
+  color: #ffffff;
+  font-weight: 600;
 }
