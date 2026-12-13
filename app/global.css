@@ -1,0 +1,106 @@
+@import "tailwindcss";
+
+:root {
+  --bg-midnight: #090514;
+}
+
+html,
+body {
+  background-color: var(--bg-midnight);
+  color: #f8f5ff;
+  font-family: var(--font-sans), system-ui, sans-serif;
+}
+
+.font-display {
+  font-family: var(--font-display), Impact, sans-serif;
+  letter-spacing: 0.04em;
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #090514;
+}
+::-webkit-scrollbar-thumb {
+  background: #3b1c63;
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #ff2e93;
+}
+
+.vice-markdown h1,
+.vice-markdown h2,
+.vice-markdown h3 {
+  font-weight: 700;
+  color: #00f0ff;
+  margin-top: 0.9rem;
+  margin-bottom: 0.4rem;
+}
+.vice-markdown h1 { font-size: 1.25rem; }
+.vice-markdown h2 { font-size: 1.1rem; }
+.vice-markdown h3 { font-size: 1rem; }
+.vice-markdown p {
+  margin-bottom: 0.65rem;
+  line-height: 1.65;
+}
+.vice-markdown p:last-child { margin-bottom: 0; }
+.vice-markdown ul,
+.vice-markdown ol {
+  margin: 0.5rem 0 0.75rem 1.25rem;
+  list-style-position: outside;
+}
+.vice-markdown ul { list-style-type: disc; }
+.vice-markdown ol { list-style-type: decimal; }
+.vice-markdown li {
+  margin-bottom: 0.3rem;
+  line-height: 1.55;
+}
+.vice-markdown strong {
+  color: #ffd166;
+  font-weight: 700;
+}
+.vice-markdown a {
+  color: #00f0ff;
+  text-decoration: underline;
+}
+.vice-markdown code {
+  background: rgba(255, 46, 147, 0.14);
+  border: 1px solid rgba(255, 46, 147, 0.3);
+  color: #ff9ecd;
+  padding: 0.1rem 0.35rem;
+  border-radius: 0.35rem;
+  font-size: 0.85em;
+}
+.vice-markdown pre {
+  background: #090514;
+  border: 1px solid rgba(0, 240, 255, 0.25);
+  padding: 0.75rem;
+  border-radius: 0.65rem;
+  overflow-x: auto;
+  margin: 0.6rem 0;
+}
+.vice-markdown pre code {
+  background: transparent;
+  border: none;
+  padding: 0;
+  color: #e2d9f3;
+}
+.vice-markdown table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 0.75rem 0;
+  font-size: 0.875rem;
+}
+.vice-markdown th,
+.vice-markdown td {
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  padding: 0.45rem 0.65rem;
+  text-align: left;
+}
+.vice-markdown th {
+  background: rgba(255, 46, 147, 0.18);
+  color: #ffd166;
+}
