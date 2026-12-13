@@ -6,6 +6,8 @@ import Dexie, { type Table } from "dexie";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import {
+  ArrowUp,
+  ArrowUpRight,
   Check,
   Copy,
   Download,
@@ -20,8 +22,7 @@ import {
   Plus,
   RotateCcw,
   Search,
-  Send,
-  Sparkles,
+  Square,
   Trash2,
   Video,
   Volume2,
@@ -92,7 +93,6 @@ async function compressImage(
   return new Promise((resolve, reject) => {
     const img = new Image();
     const url = URL.createObjectURL(file);
-
     img.onload = () => {
       URL.revokeObjectURL(url);
       const scale = Math.min(1, maxWidth / img.width);
@@ -108,95 +108,48 @@ async function compressImage(
       const dataUrl = canvas.toDataURL("image/jpeg", 0.82);
       resolve({ mimeType: "image/jpeg", base64: dataUrl.split(",")[1] });
     };
-
     img.onerror = () => {
       URL.revokeObjectURL(url);
       reject(new Error("Failed to read image"));
     };
-
     img.src = url;
   });
 }
 
-function GrandLogo({ className = "h-10 w-10" }: { className?: string }) {
+function GrandMark({ className = "h-8 w-8" }: { className?: string }) {
   return (
     <svg
       xmlns="http://www.w3.org/2000/svg"
-      viewBox="0 0 512 512"
+      viewBox="0 0 64 64"
       className={className}
-      aria-label="GrandGPT Logo"
+      aria-label="GrandGPT"
     >
       <defs>
-        <linearGradient id="vBg" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stopColor="#14072B" />
-          <stop offset="55%" stopColor="#300B45" />
-          <stop offset="100%" stopColor="#090514" />
-        </linearGradient>
-        <linearGradient id="sGrad" x1="0%" y1="0%" x2="0%" y2="100%">
-          <stop offset="0%" stopColor="#FFD166" />
-          <stop offset="45%" stopColor="#FF5E7E" />
-          <stop offset="100%" stopColor="#FF2E93" />
-        </linearGradient>
-        <linearGradient id="cNeon" x1="0%" y1="0%" x2="100%" y2="0%">
-          <stop offset="0%" stopColor="#00F0FF" />
-          <stop offset="100%" stopColor="#FF2E93" />
+        <linearGradient id="viceSunset" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stopColor="#FB7185" />
+          <stop offset="50%" stopColor="#F43F5E" />
+          <stop offset="100%" stopColor="#38BDF8" />
         </linearGradient>
       </defs>
-      <rect width="512" height="512" rx="108" fill="url(#vBg)" />
       <rect
-        x="10"
-        y="10"
-        width="492"
-        height="492"
-        rx="100"
-        fill="none"
-        stroke="url(#cNeon)"
-        strokeWidth="8"
+        width="64"
+        height="64"
+        rx="16"
+        fill="#13131B"
+        stroke="rgba(255,255,255,0.12)"
+        strokeWidth="2"
       />
-      <circle cx="256" cy="220" r="135" fill="url(#sGrad)" />
-      <rect x="115" y="255" width="282" height="10" fill="#14072B" />
-      <rect x="115" y="280" width="282" height="14" fill="#14072B" />
-      <rect x="115" y="310" width="282" height="18" fill="#14072B" />
-      <g fill="#090514">
-        <path d="M168 355 Q190 250 175 165 L192 165 Q208 250 192 355 Z" />
-        <path d="M182 168 Q125 135 90 170 Q135 160 182 175 Z" />
-        <path d="M184 166 Q140 105 110 120 Q150 135 184 170 Z" />
-        <path d="M186 165 Q230 110 265 130 Q220 138 186 172 Z" />
-        <path d="M188 170 Q245 155 275 190 Q225 178 188 178 Z" />
-      </g>
+      <rect x="12" y="46" width="40" height="3" rx="1.5" fill="url(#viceSunset)" />
       <text
-        x="295"
-        y="255"
+        x="32"
+        y="39"
         textAnchor="middle"
         fontFamily="Impact, Arial Black, sans-serif"
-        fontSize="145"
-        fontWeight="900"
+        fontSize="29"
+        letterSpacing="1"
         fill="#FFFFFF"
-        stroke="#090514"
-        strokeWidth="10"
       >
         VI
-      </text>
-      <rect
-        x="86"
-        y="365"
-        width="340"
-        height="72"
-        rx="18"
-        fill="#090514"
-        stroke="#00F0FF"
-        strokeWidth="4"
-      />
-      <text
-        x="256"
-        y="414"
-        textAnchor="middle"
-        fontFamily="Impact, Arial Black, sans-serif"
-        fontSize="42"
-        letterSpacing="3"
-        fill="#FFFFFF"
-      >
-        GRAND<tspan fill="#FF2E93">GPT</tspan>
       </text>
     </svg>
   );
@@ -207,7 +160,7 @@ function VideoCard({ video }: { video: VideoResult }) {
 
   if (playing) {
     return (
-      <div className="overflow-hidden rounded-xl border border-[#FF2E93]/60 bg-black shadow-lg shadow-[#FF2E93]/15">
+      <div className="overflow-hidden rounded-xl border border-white/15 bg-black">
         <div className="aspect-video w-full">
           <iframe
             className="h-full w-full"
@@ -217,18 +170,18 @@ function VideoCard({ video }: { video: VideoResult }) {
             allowFullScreen
           />
         </div>
-        <div className="flex items-center justify-between gap-2 bg-[#130B24] px-3 py-2">
+        <div className="flex items-center justify-between gap-2 bg-[#14141D] px-3 py-2">
           <div className="min-w-0">
-            <p className="truncate text-xs font-semibold text-white">{video.title}</p>
-            <p className="truncate text-[11px] text-[#00F0FF]">{video.channelTitle}</p>
+            <p className="truncate text-xs font-medium text-zinc-100">{video.title}</p>
+            <p className="truncate text-[11px] text-zinc-400">{video.channelTitle}</p>
           </div>
           <a
             href={`https://www.youtube.com/watch?v=${video.videoId}`}
             target="_blank"
             rel="noopener noreferrer"
-            className="shrink-0 text-[11px] text-[#B8A9D9] hover:text-white"
+            className="shrink-0 text-[11px] text-sky-400 hover:underline"
           >
-            Open YT
+            YouTube
           </a>
         </div>
       </div>
@@ -239,31 +192,27 @@ function VideoCard({ video }: { video: VideoResult }) {
     <button
       type="button"
       onClick={() => setPlaying(true)}
-      className="group flex flex-col overflow-hidden rounded-xl border border-white/10 bg-[#0D071B] text-left transition hover:border-[#00F0FF] hover:shadow-md hover:shadow-[#00F0FF]/10"
+      className="group flex flex-col overflow-hidden rounded-xl border border-white/10 bg-[#12121A] text-left transition hover:border-white/25"
     >
       <div className="relative aspect-video w-full overflow-hidden bg-black">
         {video.thumbnail && (
           <img
             src={video.thumbnail}
             alt={video.title}
-            className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
+            className="h-full w-full object-cover opacity-90 transition duration-300 group-hover:scale-105 group-hover:opacity-100"
           />
         )}
-        <div className="absolute inset-0 flex items-center justify-center bg-black/35 transition group-hover:bg-black/15">
-          <span className="flex h-11 w-11 items-center justify-center rounded-full bg-[#FF2E93] text-white shadow-lg shadow-[#FF2E93]/50 transition group-hover:scale-110">
-            <Play className="ml-0.5 h-5 w-5 fill-current" />
+        <div className="absolute inset-0 flex items-center justify-center bg-black/30 transition group-hover:bg-black/15">
+          <span className="flex h-10 w-10 items-center justify-center rounded-full bg-white/95 text-zinc-950 shadow-lg transition group-hover:scale-110">
+            <Play className="ml-0.5 h-4 w-4 fill-current" />
           </span>
         </div>
-        <span className="absolute right-2 top-2 flex items-center gap-1 rounded bg-black/75 px-1.5 py-0.5 text-[10px] font-medium text-white">
-          <Video className="h-3 w-3 text-[#FF2E93]" />
-          Play
-        </span>
       </div>
       <div className="p-2.5">
-        <p className="line-clamp-2 text-xs font-semibold leading-snug text-white">
+        <p className="line-clamp-2 text-xs font-medium leading-snug text-zinc-100">
           {video.title}
         </p>
-        <p className="mt-1 truncate text-[11px] text-[#00F0FF]">
+        <p className="mt-1 truncate text-[11px] text-zinc-400">
           {video.channelTitle}
         </p>
       </div>
@@ -273,16 +222,16 @@ function VideoCard({ video }: { video: VideoResult }) {
 
 const GAME_MODES: { id: GameFocus; label: string }[] = [
   { id: "gta6", label: "GTA VI" },
-  { id: "gta5", label: "GTA V / Online" },
-  { id: "classic", label: "Classic GTAs" },
-  { id: "all", label: "All GTA" },
+  { id: "gta5", label: "GTA V" },
+  { id: "classic", label: "Classic" },
+  { id: "all", label: "All" },
 ];
 
 const STARTER_PROMPTS = [
-  "Best ways to make money early in GTA 6 Leonida?",
-  "Show me videos of the fastest cars and secret locations in GTA 6",
-  "What is the latest news on GTA 6 PC release?",
-  "Compare Vice City in GTA 6 vs original GTA Vice City",
+  "Best early-game money methods in GTA VI",
+  "Show me videos of fast cars and secret locations in GTA 6",
+  "Latest updates on GTA 6 PC release",
+  "Compare Vice City in GTA VI vs the original Vice City",
 ];
 
 export default function GrandGPTPage() {
@@ -295,6 +244,7 @@ export default function GrandGPTPage() {
   const [input, setInput] = useState("");
   const [pendingImages, setPendingImages] = useState<ImageAttachment[]>([]);
   const [loading, setLoading] = useState(false);
+  const [statusText, setStatusText] = useState("");
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -308,6 +258,7 @@ export default function GrandGPTPage() {
   const bottomRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const recognitionRef = useRef<any>(null);
+  const abortRef = useRef<AbortController | null>(null);
 
   useEffect(() => {
     if ("serviceWorker" in navigator) {
@@ -330,7 +281,7 @@ export default function GrandGPTPage() {
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [messages, loading]);
+  }, [messages, loading, statusText]);
 
   const refreshChats = async () => {
     const list = await getDB().chats.orderBy("updatedAt").reverse().toArray();
@@ -338,6 +289,7 @@ export default function GrandGPTPage() {
   };
 
   const loadChat = async (id: string) => {
+    if (loading) return;
     setErrorMsg(null);
     setActiveChatId(id);
     const chat = await getDB().chats.get(id);
@@ -350,6 +302,9 @@ export default function GrandGPTPage() {
   };
 
   const startNewChat = () => {
+    abortRef.current?.abort();
+    setLoading(false);
+    setStatusText("");
     setActiveChatId(null);
     setMessages([]);
     setPendingImages([]);
@@ -448,12 +403,139 @@ export default function GrandGPTPage() {
     setTimeout(() => setCopiedId(null), 1800);
   };
 
+  const stopGeneration = () => {
+    abortRef.current?.abort();
+  };
+
+  const runAssistantStream = async (
+    chatId: string,
+    historyToSend: ChatMessage[],
+    needTitle: boolean
+  ) => {
+    const controller = new AbortController();
+    abortRef.current = controller;
+    setLoading(true);
+    setStatusText("Thinking...");
+    setErrorMsg(null);
+
+    const aiMsgId = crypto.randomUUID();
+    let streamedText = "";
+    let sources: WebSource[] | undefined;
+    let videos: VideoResult[] | undefined;
+
+    const placeholderMsg: ChatMessage = {
+      id: aiMsgId,
+      chatId,
+      role: "model",
+      content: "",
+      createdAt: Date.now(),
+    };
+
+    setMessages([...historyToSend, placeholderMsg]);
+
+    try {
+      const res = await fetch("/api/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        signal: controller.signal,
+        body: JSON.stringify({
+          gameFocus,
+          includeVideos,
+          needTitle,
+          messages: historyToSend.map((m) => ({
+            role: m.role,
+            content: m.content,
+            images: m.images,
+          })),
+        }),
+      });
+
+      if (!res.ok || !res.body) {
+        const errText = await res.text();
+        throw new Error(errText || "Failed to connect to GrandGPT.");
+      }
+
+      const reader = res.body.getReader();
+      const decoder = new TextDecoder();
+      let buffer = "";
+
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+
+        buffer += decoder.decode(value, { stream: true });
+        const lines = buffer.split("\n");
+        buffer = lines.pop() ?? "";
+
+        for (const line of lines) {
+          if (!line.trim()) continue;
+          let evt: any;
+          try {
+            evt = JSON.parse(line);
+          } catch {
+            continue;
+          }
+
+          if (evt.type === "status") {
+            setStatusText(evt.text || "");
+          } else if (evt.type === "delta" && evt.text) {
+            setStatusText("");
+            streamedText += evt.text;
+            setMessages((prev) =>
+              prev.map((m) =>
+                m.id === aiMsgId ? { ...m, content: streamedText } : m
+              )
+            );
+          } else if (evt.type === "meta") {
+            if (evt.sources) sources = evt.sources;
+            if (evt.videos) videos = evt.videos;
+            setMessages((prev) =>
+              prev.map((m) =>
+                m.id === aiMsgId
+                  ? { ...m, sources: sources ?? m.sources, videos: videos ?? m.videos }
+                  : m
+              )
+            );
+            if (evt.title) {
+              await getDB().chats.update(chatId, { title: evt.title });
+              await refreshChats();
+            }
+          } else if (evt.type === "error") {
+            throw new Error(evt.error || "Generation failed.");
+          }
+        }
+      }
+    } catch (err: any) {
+      if (err?.name !== "AbortError") {
+        setErrorMsg(err?.message || "Something went wrong.");
+      }
+    } finally {
+      abortRef.current = null;
+      setLoading(false);
+      setStatusText("");
+
+      if (streamedText.trim() || sources?.length || videos?.length) {
+        const finalMsg: ChatMessage = {
+          id: aiMsgId,
+          chatId,
+          role: "model",
+          content: streamedText || "Generation stopped.",
+          sources,
+          videos,
+          createdAt: Date.now(),
+        };
+        await getDB().messages.put(finalMsg);
+        await getDB().chats.update(chatId, { updatedAt: Date.now() });
+        await refreshChats();
+      } else {
+        setMessages((prev) => prev.filter((m) => m.id !== aiMsgId));
+      }
+    }
+  };
+
   const sendMessage = async (overrideText?: string) => {
     const text = (overrideText ?? input).trim();
     if ((!text && pendingImages.length === 0) || loading) return;
-
-    setErrorMsg(null);
-    setLoading(true);
 
     let chatId = activeChatId;
     const isFirstTurn = !chatId;
@@ -483,52 +565,15 @@ export default function GrandGPTPage() {
     };
 
     const nextHistory = [...messages, userMsg];
-    setMessages(nextHistory);
     setInput("");
     setPendingImages([]);
     await getDB().messages.add(userMsg);
 
-    try {
-      const res = await fetch("/api/chat", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          gameFocus,
-          includeVideos,
-          needTitle: isFirstTurn && Boolean(text),
-          messages: nextHistory.map((m) => ({
-            role: m.role,
-            content: m.content,
-            images: m.images,
-          })),
-        }),
-      });
-
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "Failed to contact GrandGPT.");
-
-      const aiMsg: ChatMessage = {
-        id: crypto.randomUUID(),
-        chatId,
-        role: "model",
-        content: data.text,
-        sources: data.sources,
-        videos: data.videos,
-        createdAt: Date.now(),
-      };
-
-      await getDB().messages.add(aiMsg);
-      setMessages((prev) => [...prev, aiMsg]);
-      await getDB().chats.update(chatId, {
-        updatedAt: Date.now(),
-        ...(data.title ? { title: data.title } : {}),
-      });
-      await refreshChats();
-    } catch (err: any) {
-      setErrorMsg(err.message || "Something went wrong.");
-    } finally {
-      setLoading(false);
-    }
+    await runAssistantStream(
+      chatId,
+      nextHistory,
+      isFirstTurn && Boolean(text)
+    );
   };
 
   const regenerateLast = async () => {
@@ -538,43 +583,7 @@ export default function GrandGPTPage() {
 
     await getDB().messages.delete(last.id);
     const trimmed = messages.slice(0, -1);
-    setMessages(trimmed);
-    setLoading(true);
-    setErrorMsg(null);
-
-    try {
-      const res = await fetch("/api/chat", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          gameFocus,
-          includeVideos,
-          messages: trimmed.map((m) => ({
-            role: m.role,
-            content: m.content,
-            images: m.images,
-          })),
-        }),
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "Failed to regenerate.");
-
-      const aiMsg: ChatMessage = {
-        id: crypto.randomUUID(),
-        chatId: activeChatId,
-        role: "model",
-        content: data.text,
-        sources: data.sources,
-        videos: data.videos,
-        createdAt: Date.now(),
-      };
-      await getDB().messages.add(aiMsg);
-      setMessages((prev) => [...prev, aiMsg]);
-    } catch (err: any) {
-      setErrorMsg(err.message);
-    } finally {
-      setLoading(false);
-    }
+    await runAssistantStream(activeChatId, trimmed, false);
   };
 
   const filteredChats = chats.filter((c) =>
@@ -582,70 +591,63 @@ export default function GrandGPTPage() {
   );
 
   return (
-    <div className="flex h-dvh overflow-hidden bg-[#090514]">
+    <div className="flex h-dvh overflow-hidden bg-[#0A0A0F] text-zinc-100">
       {sidebarOpen && (
         <div
           onClick={() => setSidebarOpen(false)}
-          className="fixed inset-0 z-30 bg-black/65 backdrop-blur-xs md:hidden"
+          className="fixed inset-0 z-30 bg-black/70 backdrop-blur-xs md:hidden"
         />
       )}
 
       {/* Sidebar */}
       <aside
-        className={`fixed inset-y-0 left-0 z-40 flex w-72 flex-col border-r border-white/10 bg-[#0D071B] transition-transform duration-200 md:static md:translate-x-0 ${
+        className={`fixed inset-y-0 left-0 z-40 flex w-64 flex-col border-r border-white/[0.07] bg-[#0F0F16] transition-transform duration-200 md:static md:translate-x-0 ${
           sidebarOpen ? "translate-x-0" : "-translate-x-full"
         }`}
       >
-        <div className="flex items-center justify-between border-b border-white/10 px-4 py-3.5">
+        <div className="flex items-center justify-between px-4 py-3.5">
           <div className="flex items-center gap-2.5">
-            <GrandLogo className="h-9 w-9 rounded-lg shadow-md shadow-[#FF2E93]/30" />
-            <div>
-              <h1 className="font-display text-2xl leading-none tracking-wide text-white">
-                GRAND<span className="text-[#FF2E93]">GPT</span>
-              </h1>
-              <p className="text-[10px] font-semibold uppercase tracking-widest text-[#00F0FF]">
-                Leonida AI
-              </p>
-            </div>
+            <GrandMark className="h-7 w-7" />
+            <span className="font-display text-xl tracking-wide text-white">
+              GRAND<span className="text-rose-400">GPT</span>
+            </span>
           </div>
           <button
             onClick={() => setSidebarOpen(false)}
-            className="rounded-lg p-1 text-[#B8A9D9] hover:bg-white/10 md:hidden"
+            className="rounded-lg p-1 text-zinc-400 hover:bg-white/5 hover:text-white md:hidden"
           >
-            <X className="h-5 w-5" />
+            <X className="h-4 w-4" />
           </button>
         </div>
 
-        <div className="p-3">
+        <div className="px-3 pb-3">
           <button
             onClick={() => {
               startNewChat();
               setSidebarOpen(false);
             }}
-            className="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#FF2E93] to-[#FF7A59] px-4 py-2.5 text-sm font-bold text-white shadow-lg shadow-[#FF2E93]/25 transition hover:brightness-110"
+            className="flex w-full items-center gap-2 rounded-lg border border-white/10 bg-white/[0.04] px-3 py-2 text-xs font-medium text-white transition hover:bg-white/[0.08]"
           >
-            <Plus className="h-4 w-4" />
-            New GTA Chat
+            <Plus className="h-4 w-4 text-rose-400" />
+            New chat
           </button>
 
-          <div className="relative mt-3">
-            <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-[#B8A9D9]/60" />
+          <div className="relative mt-2.5">
+            <Search className="pointer-events-none absolute left-2.5 top-2.5 h-3.5 w-3.5 text-zinc-500" />
             <input
               type="text"
               value={chatSearch}
               onChange={(e) => setChatSearch(e.target.value)}
-              placeholder="Search saved chats..."
-              className="w-full rounded-lg border border-white/10 bg-[#150C2B] py-2 pl-9 pr-3 text-xs text-white placeholder-[#B8A9D9]/50 outline-none focus:border-[#00F0FF]"
+              placeholder="Search chats..."
+              className="w-full rounded-lg border border-white/[0.07] bg-[#0A0A0F] py-2 pl-8 pr-3 text-xs text-zinc-200 placeholder-zinc-500 outline-none focus:border-white/20"
             />
           </div>
         </div>
 
-        <div className="flex-1 space-y-1 overflow-y-auto px-2.5 pb-4">
+        <div className="flex-1 space-y-0.5 overflow-y-auto px-2 pb-4">
           {filteredChats.length === 0 ? (
-            <p className="px-3 py-6 text-center text-xs text-[#B8A9D9]/60">
-              {chats.length === 0
-                ? "No saved chats yet. Ask about Leonida!"
-                : "No chats match your search."}
+            <p className="px-3 py-6 text-center text-xs text-zinc-500">
+              {chats.length === 0 ? "No chats yet" : "No matches"}
             </p>
           ) : (
             filteredChats.map((chat) => {
@@ -659,18 +661,14 @@ export default function GrandGPTPage() {
                       setSidebarOpen(false);
                     }
                   }}
-                  className={`group flex cursor-pointer items-center justify-between gap-2 rounded-xl px-3 py-2.5 text-sm transition ${
+                  className={`group flex cursor-pointer items-center justify-between gap-2 rounded-lg px-2.5 py-2 text-xs transition ${
                     active
-                      ? "border border-[#FF2E93]/50 bg-[#1F103D] text-white"
-                      : "border border-transparent text-[#D6CBEB] hover:bg-white/5"
+                      ? "bg-white/[0.08] text-white"
+                      : "text-zinc-400 hover:bg-white/[0.04] hover:text-zinc-200"
                   }`}
                 >
-                  <div className="flex min-w-0 flex-1 items-center gap-2.5">
-                    <MessageSquare
-                      className={`h-4 w-4 shrink-0 ${
-                        active ? "text-[#00F0FF]" : "text-[#B8A9D9]/60"
-                      }`}
-                    />
+                  <div className="flex min-w-0 flex-1 items-center gap-2">
+                    <MessageSquare className="h-3.5 w-3.5 shrink-0 text-zinc-500" />
                     {editingId === chat.id ? (
                       <div
                         className="flex flex-1 items-center gap-1"
@@ -684,40 +682,29 @@ export default function GrandGPTPage() {
                             if (e.key === "Enter") commitRename(chat.id);
                             if (e.key === "Escape") setEditingId(null);
                           }}
-                          className="w-full rounded bg-[#090514] px-2 py-0.5 text-xs text-white outline-none ring-1 ring-[#00F0FF]"
+                          className="w-full rounded bg-[#0A0A0F] px-2 py-0.5 text-xs text-white outline-none ring-1 ring-white/25"
                         />
                         <button
                           onClick={() => commitRename(chat.id)}
-                          className="p-0.5 text-[#00F0FF]"
+                          className="p-0.5 text-sky-400"
                         >
                           <Check className="h-3.5 w-3.5" />
                         </button>
                       </div>
                     ) : (
-                      <div className="min-w-0 flex-1">
-                        <p className="truncate text-xs font-medium">{chat.title}</p>
-                        <p className="text-[10px] uppercase text-[#B8A9D9]/60">
-                          {chat.gameFocus === "gta6"
-                            ? "GTA VI"
-                            : chat.gameFocus === "gta5"
-                            ? "GTA V"
-                            : chat.gameFocus === "classic"
-                            ? "Classic"
-                            : "All GTA"}
-                        </p>
-                      </div>
+                      <p className="truncate font-medium">{chat.title}</p>
                     )}
                   </div>
 
                   {editingId !== chat.id && (
-                    <div className="flex shrink-0 items-center gap-1 opacity-100 md:opacity-0 md:group-hover:opacity-100">
+                    <div className="flex shrink-0 items-center gap-0.5 opacity-100 md:opacity-0 md:group-hover:opacity-100">
                       <button
                         onClick={(e) => {
                           e.stopPropagation();
                           setEditingId(chat.id);
                           setEditText(chat.title);
                         }}
-                        className="rounded p-1 text-[#B8A9D9] hover:bg-white/10 hover:text-white"
+                        className="rounded p-1 text-zinc-400 hover:bg-white/10 hover:text-white"
                       >
                         <Pencil className="h-3 w-3" />
                       </button>
@@ -726,7 +713,7 @@ export default function GrandGPTPage() {
                           e.stopPropagation();
                           handleDeleteChat(chat.id);
                         }}
-                        className="rounded p-1 text-[#B8A9D9] hover:bg-[#FF2E93]/20 hover:text-[#FF2E93]"
+                        className="rounded p-1 text-zinc-400 hover:bg-rose-500/15 hover:text-rose-400"
                       >
                         <Trash2 className="h-3 w-3" />
                       </button>
@@ -738,43 +725,42 @@ export default function GrandGPTPage() {
           )}
         </div>
 
-        <div className="border-t border-white/10 p-3">
+        <div className="border-t border-white/[0.07] p-3">
           {installPrompt && (
             <button
               onClick={handleInstallApp}
-              className="mb-2 flex w-full items-center justify-center gap-2 rounded-xl border border-[#00F0FF]/50 bg-[#00F0FF]/10 px-3 py-2 text-xs font-semibold text-[#00F0FF] hover:bg-[#00F0FF]/20"
+              className="mb-2 flex w-full items-center justify-center gap-1.5 rounded-lg border border-white/10 bg-white/[0.04] px-3 py-2 text-xs font-medium text-zinc-200 hover:bg-white/[0.08]"
             >
-              <Download className="h-4 w-4" />
-              Install GrandGPT App
+              <Download className="h-3.5 w-3.5" />
+              Install App
             </button>
           )}
-          <p className="text-center text-[10px] text-[#B8A9D9]/55">
-            Chats saved locally in your browser
+          <p className="text-center text-[11px] text-zinc-500">
+            Stored locally on device
           </p>
         </div>
       </aside>
 
-      {/* Main Chat Panel */}
-      <div className="relative flex min-w-0 flex-1 flex-col">
-        <div className="pointer-events-none absolute inset-x-0 top-0 h-52 bg-gradient-to-b from-[#FF2E93]/10 via-[#7B2CBF]/5 to-transparent" />
-
-        <header className="relative z-10 flex flex-wrap items-center justify-between gap-2 border-b border-white/10 bg-[#090514]/90 px-3 py-2.5 backdrop-blur-md sm:px-5">
-          <div className="flex items-center gap-2.5">
+      {/* Main Column */}
+      <div className="flex min-w-0 flex-1 flex-col">
+        {/* Top Bar */}
+        <header className="flex items-center justify-between gap-2 border-b border-white/[0.07] bg-[#0A0A0F]/90 px-3 py-2.5 backdrop-blur-md sm:px-5">
+          <div className="flex items-center gap-2">
             <button
               onClick={() => setSidebarOpen(true)}
-              className="rounded-lg p-1.5 text-[#D6CBEB] hover:bg-white/10 md:hidden"
+              className="rounded-lg p-1.5 text-zinc-400 hover:bg-white/5 hover:text-white md:hidden"
             >
               <Menu className="h-5 w-5" />
             </button>
-            <div className="flex items-center gap-1.5 overflow-x-auto">
+            <div className="inline-flex rounded-lg border border-white/[0.08] bg-[#111118] p-0.5">
               {GAME_MODES.map((m) => (
                 <button
                   key={m.id}
                   onClick={() => setGameFocus(m.id)}
-                  className={`whitespace-nowrap rounded-full px-3 py-1 text-xs font-semibold transition ${
+                  className={`rounded-md px-2.5 py-1 text-xs font-medium transition ${
                     gameFocus === m.id
-                      ? "bg-[#FF2E93] text-white shadow-sm shadow-[#FF2E93]/50"
-                      : "bg-[#150C2B] text-[#B8A9D9] hover:bg-white/10 hover:text-white"
+                      ? "bg-white/10 text-white"
+                      : "text-zinc-400 hover:text-zinc-200"
                   }`}
                 >
                   {m.label}
@@ -785,42 +771,40 @@ export default function GrandGPTPage() {
 
           <button
             onClick={() => setIncludeVideos((v) => !v)}
-            className={`flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium transition ${
+            className={`flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-medium transition ${
               includeVideos
-                ? "border-[#00F0FF]/50 bg-[#00F0FF]/10 text-[#00F0FF]"
-                : "border-white/15 text-[#B8A9D9]/70"
+                ? "border-white/15 bg-white/[0.06] text-zinc-100"
+                : "border-transparent text-zinc-500 hover:text-zinc-300"
             }`}
           >
-            <Video className="h-3.5 w-3.5" />
-            Videos {includeVideos ? "ON" : "OFF"}
+            <Video className="h-3.5 w-3.5 text-rose-400" />
+            <span>Videos</span>
           </button>
         </header>
 
-        <main className="relative z-10 flex-1 overflow-y-auto px-3 py-5 sm:px-6">
-          <div className="mx-auto max-w-3xl space-y-6">
+        {/* Chat Stream */}
+        <main className="flex-1 overflow-y-auto px-4 py-6 sm:px-6">
+          <div className="mx-auto max-w-2xl space-y-6">
             {messages.length === 0 ? (
-              <div className="flex flex-col items-center py-8 text-center sm:py-14">
-                <GrandLogo className="mb-4 h-24 w-24 rounded-2xl shadow-2xl shadow-[#FF2E93]/35" />
-                <h2 className="font-display text-4xl tracking-wider text-white sm:text-5xl">
-                  WELCOME TO{" "}
-                  <span className="bg-gradient-to-r from-[#FF2E93] via-[#FF8A5B] to-[#00F0FF] bg-clip-text text-transparent">
-                    GRANDGPT
-                  </span>
+              <div className="flex flex-col items-center pt-10 text-center sm:pt-20">
+                <GrandMark className="mb-5 h-14 w-14 shadow-xl" />
+                <h2 className="text-2xl font-semibold tracking-tight text-white sm:text-3xl">
+                  Ask anything about GTA VI
                 </h2>
-                <p className="mt-2 max-w-md text-sm text-[#B8A9D9]">
-                  Your Vice City AI specialist. Ask about GTA VI secrets, cars, missions,
-                  upload screenshots, search the live web, and watch video guides.
+                <p className="mt-2 max-w-md text-sm text-zinc-400">
+                  Live web lookup, video guides, and screenshot analysis for Leonida
+                  and classic GTA titles.
                 </p>
 
-                <div className="mt-8 grid w-full grid-cols-1 gap-2.5 sm:grid-cols-2">
+                <div className="mt-8 grid w-full grid-cols-1 gap-2 sm:grid-cols-2">
                   {STARTER_PROMPTS.map((p) => (
                     <button
                       key={p}
                       onClick={() => sendMessage(p)}
-                      className="flex items-start gap-2.5 rounded-xl border border-white/10 bg-[#130B24] p-3.5 text-left text-xs text-[#E4DBF7] transition hover:border-[#FF2E93]/60 hover:bg-[#1B1033]"
+                      className="group flex items-center justify-between gap-3 rounded-xl border border-white/[0.08] bg-[#111118] px-4 py-3 text-left text-xs text-zinc-300 transition hover:border-white/20 hover:bg-[#161620] hover:text-white"
                     >
-                      <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-[#00F0FF]" />
-                      <span>{p}</span>
+                      <span className="line-clamp-2">{p}</span>
+                      <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-zinc-500 transition group-hover:text-white" />
                     </button>
                   ))}
                 </div>
@@ -830,115 +814,113 @@ export default function GrandGPTPage() {
                 const isUser = msg.role === "user";
                 const isLastAI = !isUser && idx === messages.length - 1;
 
+                if (isUser) {
+                  return (
+                    <div key={msg.id} className="flex justify-end">
+                      <div className="max-w-[85%] rounded-2xl border border-white/[0.08] bg-[#1B1B26] px-4 py-2.5 text-sm text-zinc-100">
+                        {msg.images && msg.images.length > 0 && (
+                          <div className="mb-2 flex flex-wrap gap-2">
+                            {msg.images.map((img, i) => (
+                              <img
+                                key={i}
+                                src={`data:${img.mimeType};base64,${img.base64}`}
+                                alt="Attachment"
+                                className="max-h-48 rounded-lg border border-white/10 object-cover"
+                              />
+                            ))}
+                          </div>
+                        )}
+                        {msg.content && (
+                          <p className="whitespace-pre-wrap leading-relaxed">
+                            {msg.content}
+                          </p>
+                        )}
+                      </div>
+                    </div>
+                  );
+                }
+
                 return (
-                  <div
-                    key={msg.id}
-                    className={`flex ${isUser ? "justify-end" : "justify-start"}`}
-                  >
-                    <div
-                      className={`max-w-[92%] sm:max-w-[85%] ${
-                        isUser
-                          ? "rounded-2xl rounded-br-sm bg-gradient-to-br from-[#FF2E93] to-[#C51B7D] px-4 py-3 text-white shadow-lg shadow-[#FF2E93]/20"
-                          : "w-full rounded-2xl rounded-bl-sm border border-white/10 bg-[#130B24] px-4 py-3.5 text-[#F4EEFF]"
-                      }`}
-                    >
-                      {msg.images && msg.images.length > 0 && (
-                        <div className="mb-2.5 flex flex-wrap gap-2">
-                          {msg.images.map((img, i) => (
-                            <img
+                  <div key={msg.id} className="group flex items-start gap-3.5">
+                    <GrandMark className="mt-0.5 h-7 w-7 shrink-0" />
+                    <div className="min-w-0 flex-1">
+                      {isLastAI && loading && statusText && (
+                        <div className="mb-2 flex items-center gap-2 text-xs text-zinc-400">
+                          <span className="h-2 w-2 animate-pulse rounded-full bg-rose-400" />
+                          <span>{statusText}</span>
+                        </div>
+                      )}
+
+                      {msg.content && (
+                        <div className="vice-markdown text-[15px]">
+                          <ReactMarkdown remarkPlugins={[remarkGfm]}>
+                            {msg.content}
+                          </ReactMarkdown>
+                        </div>
+                      )}
+
+                      {msg.videos && msg.videos.length > 0 && (
+                        <div className="mt-4">
+                          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+                            {msg.videos.map((v) => (
+                              <VideoCard key={v.videoId} video={v} />
+                            ))}
+                          </div>
+                        </div>
+                      )}
+
+                      {msg.sources && msg.sources.length > 0 && (
+                        <div className="mt-3 flex flex-wrap items-center gap-1.5">
+                          <Globe className="mr-0.5 h-3.5 w-3.5 text-zinc-500" />
+                          {msg.sources.map((s, i) => (
+                            <a
                               key={i}
-                              src={`data:${img.mimeType};base64,${img.base64}`}
-                              alt="Uploaded GTA screenshot"
-                              className="max-h-52 rounded-lg border border-white/20 object-cover"
-                            />
+                              href={s.url}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="max-w-[210px] truncate rounded-md border border-white/[0.08] bg-[#12121A] px-2 py-0.5 text-[11px] text-zinc-300 transition hover:border-white/25 hover:text-white"
+                            >
+                              {s.title}
+                            </a>
                           ))}
                         </div>
                       )}
 
-                      {isUser ? (
-                        <p className="whitespace-pre-wrap text-sm leading-relaxed">
-                          {msg.content}
-                        </p>
-                      ) : (
-                        <>
-                          <div className="vice-markdown text-sm">
-                            <ReactMarkdown remarkPlugins={[remarkGfm]}>
-                              {msg.content}
-                            </ReactMarkdown>
-                          </div>
-
-                          {msg.videos && msg.videos.length > 0 && (
-                            <div className="mt-4">
-                              <p className="mb-2 flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#FF2E93]">
-                                <Video className="h-3.5 w-3.5" />
-                                Video Guides
-                              </p>
-                              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                                {msg.videos.map((v) => (
-                                  <VideoCard key={v.videoId} video={v} />
-                                ))}
-                              </div>
-                            </div>
-                          )}
-
-                          {msg.sources && msg.sources.length > 0 && (
-                            <div className="mt-4 border-t border-white/10 pt-2.5">
-                              <p className="mb-1.5 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#00F0FF]">
-                                <Globe className="h-3 w-3" />
-                                Web Sources
-                              </p>
-                              <div className="flex flex-wrap gap-1.5">
-                                {msg.sources.map((s, i) => (
-                                  <a
-                                    key={i}
-                                    href={s.url}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    className="max-w-[230px] truncate rounded-full border border-[#00F0FF]/35 bg-[#00F0FF]/10 px-2.5 py-0.5 text-[11px] text-[#00F0FF] hover:bg-[#00F0FF]/20"
-                                  >
-                                    {s.title}
-                                  </a>
-                                ))}
-                              </div>
-                            </div>
-                          )}
-
-                          <div className="mt-3 flex items-center gap-2 border-t border-white/5 pt-2 text-[#B8A9D9]">
-                            <button
-                              onClick={() => copyMessage(msg.id, msg.content)}
-                              className="flex items-center gap-1 rounded px-2 py-1 text-[11px] hover:bg-white/10 hover:text-white"
-                            >
-                              {copiedId === msg.id ? (
-                                <>
-                                  <Check className="h-3.5 w-3.5 text-[#00F0FF]" />
-                                  Copied
-                                </>
-                              ) : (
-                                <>
-                                  <Copy className="h-3.5 w-3.5" />
-                                  Copy
-                                </>
-                              )}
-                            </button>
-                            <button
-                              onClick={() => speakText(msg.content)}
-                              className="flex items-center gap-1 rounded px-2 py-1 text-[11px] hover:bg-white/10 hover:text-white"
-                            >
-                              <Volume2 className="h-3.5 w-3.5" />
-                              Listen
-                            </button>
-                            {isLastAI && (
-                              <button
-                                onClick={regenerateLast}
-                                disabled={loading}
-                                className="flex items-center gap-1 rounded px-2 py-1 text-[11px] hover:bg-white/10 hover:text-white disabled:opacity-40"
-                              >
-                                <RotateCcw className="h-3.5 w-3.5" />
-                                Retry
-                              </button>
+                      {(!loading || !isLastAI) && msg.content && (
+                        <div className="mt-2.5 flex items-center gap-1 text-zinc-500">
+                          <button
+                            onClick={() => copyMessage(msg.id, msg.content)}
+                            className="flex items-center gap-1 rounded-md px-2 py-1 text-[11px] hover:bg-white/[0.06] hover:text-zinc-200"
+                          >
+                            {copiedId === msg.id ? (
+                              <>
+                                <Check className="h-3.5 w-3.5 text-sky-400" />
+                                Copied
+                              </>
+                            ) : (
+                              <>
+                                <Copy className="h-3.5 w-3.5" />
+                                Copy
+                              </>
                             )}
-                          </div>
-                        </>
+                          </button>
+                          <button
+                            onClick={() => speakText(msg.content)}
+                            className="flex items-center gap-1 rounded-md px-2 py-1 text-[11px] hover:bg-white/[0.06] hover:text-zinc-200"
+                          >
+                            <Volume2 className="h-3.5 w-3.5" />
+                            Read
+                          </button>
+                          {isLastAI && (
+                            <button
+                              onClick={regenerateLast}
+                              className="flex items-center gap-1 rounded-md px-2 py-1 text-[11px] hover:bg-white/[0.06] hover:text-zinc-200"
+                            >
+                              <RotateCcw className="h-3.5 w-3.5" />
+                              Retry
+                            </button>
+                          )}
+                        </div>
                       )}
                     </div>
                   </div>
@@ -946,18 +928,9 @@ export default function GrandGPTPage() {
               })
             )}
 
-            {loading && (
-              <div className="flex justify-start">
-                <div className="flex items-center gap-2.5 rounded-2xl border border-[#00F0FF]/30 bg-[#130B24] px-4 py-3 text-xs text-[#00F0FF]">
-                  <span className="h-2.5 w-2.5 animate-ping rounded-full bg-[#FF2E93]" />
-                  Scanning Leonida &amp; searching the web...
-                </div>
-              </div>
-            )}
-
             {errorMsg && (
-              <div className="rounded-xl border border-red-500/40 bg-red-950/50 px-4 py-3 text-xs text-red-200">
-                <strong>Error:</strong> {errorMsg}
+              <div className="rounded-xl border border-rose-500/30 bg-rose-950/30 px-4 py-3 text-xs text-rose-200">
+                {errorMsg}
               </div>
             )}
 
@@ -965,8 +938,9 @@ export default function GrandGPTPage() {
           </div>
         </main>
 
-        <footer className="relative z-10 border-t border-white/10 bg-[#090514]/95 px-3 py-3 backdrop-blur-md sm:px-6">
-          <div className="mx-auto max-w-3xl">
+        {/* Composer */}
+        <footer className="bg-[#0A0A0F] px-3 pb-4 pt-2 sm:px-6">
+          <div className="mx-auto max-w-2xl">
             {pendingImages.length > 0 && (
               <div className="mb-2 flex flex-wrap gap-2">
                 {pendingImages.map((img, i) => (
@@ -974,13 +948,13 @@ export default function GrandGPTPage() {
                     <img
                       src={`data:${img.mimeType};base64,${img.base64}`}
                       alt="Preview"
-                      className="h-16 w-16 rounded-lg border border-[#00F0FF]/60 object-cover"
+                      className="h-14 w-14 rounded-lg border border-white/15 object-cover"
                     />
                     <button
                       onClick={() =>
                         setPendingImages((prev) => prev.filter((_, idx) => idx !== i))
                       }
-                      className="absolute -right-1.5 -top-1.5 rounded-full bg-[#FF2E93] p-0.5 text-white shadow"
+                      className="absolute -right-1.5 -top-1.5 rounded-full bg-zinc-800 p-0.5 text-white ring-1 ring-white/20"
                     >
                       <X className="h-3 w-3" />
                     </button>
@@ -989,7 +963,7 @@ export default function GrandGPTPage() {
               </div>
             )}
 
-            <div className="flex items-end gap-2 rounded-2xl border border-white/15 bg-[#130B24] p-2 focus-within:border-[#00F0FF]/70">
+            <div className="flex items-end gap-1.5 rounded-2xl border border-white/10 bg-[#13131B] p-2 transition focus-within:border-white/25">
               <input
                 ref={fileInputRef}
                 type="file"
@@ -1005,10 +979,10 @@ export default function GrandGPTPage() {
               <button
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
-                title="Upload GTA screenshot"
-                className="rounded-xl p-2 text-[#B8A9D9] hover:bg-white/10 hover:text-[#00F0FF]"
+                title="Attach image"
+                className="rounded-xl p-2 text-zinc-400 hover:bg-white/[0.06] hover:text-zinc-100"
               >
-                <ImagePlus className="h-5 w-5" />
+                <ImagePlus className="h-4 w-4" />
               </button>
 
               <button
@@ -1017,14 +991,14 @@ export default function GrandGPTPage() {
                 title="Voice input"
                 className={`rounded-xl p-2 transition ${
                   listening
-                    ? "animate-pulse bg-[#FF2E93]/20 text-[#FF2E93]"
-                    : "text-[#B8A9D9] hover:bg-white/10 hover:text-white"
+                    ? "bg-rose-500/20 text-rose-400"
+                    : "text-zinc-400 hover:bg-white/[0.06] hover:text-zinc-100"
                 }`}
               >
                 {listening ? (
-                  <MicOff className="h-5 w-5" />
+                  <MicOff className="h-4 w-4" />
                 ) : (
-                  <Mic className="h-5 w-5" />
+                  <Mic className="h-4 w-4" />
                 )}
               </button>
 
@@ -1036,21 +1010,33 @@ export default function GrandGPTPage() {
                 onKeyDown={(e) => {
                   if (e.key === "Enter" && !e.shiftKey) {
                     e.preventDefault();
-                    sendMessage();
+                    if (!loading) sendMessage();
                   }
                 }}
-                placeholder="Ask GrandGPT about GTA 6, upload or paste a screenshot..."
-                className="max-h-32 flex-1 resize-none bg-transparent py-2 text-sm text-white placeholder-[#B8A9D9]/50 outline-none"
+                placeholder="Message GrandGPT..."
+                className="max-h-36 flex-1 resize-none bg-transparent py-1.5 text-sm text-zinc-100 placeholder-zinc-500 outline-none"
               />
 
-              <button
-                type="button"
-                disabled={loading || (!input.trim() && pendingImages.length === 0)}
-                onClick={() => sendMessage()}
-                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-r from-[#FF2E93] to-[#FF7A59] text-white shadow-md shadow-[#FF2E93]/30 hover:brightness-110 disabled:opacity-40"
-              >
-                <Send className="h-4 w-4" />
-              </button>
+              {loading ? (
+                <button
+                  type="button"
+                  onClick={stopGeneration}
+                  title="Stop generating"
+                  className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-white text-zinc-950 transition hover:bg-zinc-200"
+                >
+                  <Square className="h-3.5 w-3.5 fill-current" />
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  disabled={!input.trim() && pendingImages.length === 0}
+                  onClick={() => sendMessage()}
+                  title="Send"
+                  className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-white text-zinc-950 transition hover:bg-zinc-200 disabled:bg-white/15 disabled:text-zinc-500"
+                >
+                  <ArrowUp className="h-4 w-4" />
+                </button>
+              )}
             </div>
           </div>
         </footer>
