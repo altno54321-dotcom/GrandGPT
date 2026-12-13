@@ -14,9 +14,9 @@ const jakartaSans = Plus_Jakarta_Sans({
 });
 
 export const metadata: Metadata = {
-  title: "GrandGPT — GTA VI & Series AI Companion",
+  title: "GrandGPT",
   description:
-    "Smart AI chatbot for GTA 6 (Leonida & Vice City) and classic GTA titles with live internet search, YouTube video guides, and image analysis.",
+    "AI companion for GTA VI and the Grand Theft Auto series with live web search, video guides, and screenshot analysis.",
   appleWebApp: {
     capable: true,
     statusBarStyle: "black-translucent",
@@ -29,7 +29,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#090514",
+  themeColor: "#0A0A0F",
   width: "device-width",
   initialScale: 1,
   maximumScale: 1,
@@ -45,7 +45,7 @@ export default function RootLayout({
       lang="en"
       className={`${bebasNeue.variable} ${jakartaSans.variable} dark`}
     >
-      <body className="min-h-screen bg-[#090514] text-white antialiased selection:bg-[#FF2E93] selection:text-white">
+      <body className="min-h-screen bg-[#0A0A0F] text-zinc-100 antialiased selection:bg-rose-500/30 selection:text-white">
         {children}
       </body>
     </html>
