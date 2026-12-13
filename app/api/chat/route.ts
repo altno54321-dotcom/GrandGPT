@@ -1,34 +1,32 @@
-import { NextRequest, NextResponse } from "next/server";
+import { NextRequest } from "next/server";
 import {
   GoogleGenAI,
+  ThinkingLevel,
   Type,
   type Content,
   type FunctionDeclaration,
 } from "@google/genai";
 
-const MODELS = ["gemini-4-hydrogen", "gemini-3.8-flash", "gemini-3.5-flash-lite"];
+const MODELS = ["gemini-3.8-flash", "gemini-3.5-flash-lite", "gemini-3.5-flash"];
 const youtubeCache = new Map<string, { data: any[]; expires: number }>();
 
-const SYSTEM_PROMPT = `You are GrandGPT, an elite AI assistant built for fans and players of Grand Theft Auto—with primary specialization in GTA VI (Grand Theft Auto VI, set in Leonida & Vice City, starring Jason Duval and Lucia Caminos, released November 19, 2026 on PS5 and Xbox Series X|S, with PC release updates tracked live), plus full mastery of GTA V / GTA Online, GTA IV, San Andreas, Vice City, and GTA III.
+const SYSTEM_PROMPT = `You are GrandGPT, an expert assistant dedicated to Grand Theft Auto—primarily GTA VI (Leonida & Vice City, Jason Duval & Lucia Caminos, released Nov 19, 2026 on PS5 & Xbox Series X|S), plus GTA V / Online, GTA IV, San Andreas, Vice City, and GTA III.
 
-Rules:
-1. Always call "search_web" when the user asks about live patches, current GTA VI secrets, PC release status, money glitches/methods, collectibles, weapon stats, or anything post-launch you want to verify accurately.
-2. Call "search_videos" whenever the user asks to see a video, trailer, location guide, walkthrough, easter egg, or gameplay clip—OR when showing a visual guide would clearly help them.
-3. If the user uploads an image (e.g., map snippet, car, HUD error, mission screen), examine it carefully and answer specifically about what is shown.
-4. Keep formatting clean with Markdown headings, bold key locations/names, numbered steps, and spoiler warnings before late-game story spoilers.
-5. Never invent fake URLs or fake facts.`;
+Guidelines:
+- Answer directly and concisely from your knowledge for general GTA lore, characters, mechanics, cheats, and tips—do NOT run unnecessary searches on simple questions.
+- Call "search_web" ONLY when up-to-date news, live patches, post-launch secrets, PC release status, or current meta verification is needed.
+- Call "search_videos" ONLY when the user asks for a video, walkthrough, clip, or visual location guide.
+- When an image is attached, analyze what is shown in detail.
+- Use clean Markdown with clear structure and warn before late-game story spoilers.`;
 
 const searchWebDecl: FunctionDeclaration = {
   name: "search_web",
   description:
-    "Search the live internet for GTA 6 and GTA series guides, news, vehicles, maps, patches, and wikis.",
+    "Search the web for recent GTA 6 / GTA series news, patches, secrets, and guides.",
   parameters: {
     type: Type.OBJECT,
     properties: {
-      query: {
-        type: Type.STRING,
-        description: "Focused search query, e.g. 'GTA 6 fastest car Leonida location'",
-      },
+      query: { type: Type.STRING, description: "Concise search query" },
     },
     required: ["query"],
   },
@@ -41,10 +39,7 @@ const searchVideosDecl: FunctionDeclaration = {
   parameters: {
     type: Type.OBJECT,
     properties: {
-      query: {
-        type: Type.STRING,
-        description: "YouTube search query, e.g. 'GTA 6 Vice City secret weapon guide'",
-      },
+      query: { type: Type.STRING, description: "YouTube search query" },
     },
     required: ["query"],
   },
@@ -59,43 +54,40 @@ function decodeHtml(str: string) {
     .replace(/&gt;/g, ">");
 }
 
-async function runTavilySearch(query: string) {
+async function runTavilySearch(query: string, signal: AbortSignal) {
   const apiKey = process.env.TAVILY_API_KEY;
-  if (!apiKey) {
-    return [{ title: "Search disabled", url: "", snippet: "TAVILY_API_KEY is not set." }];
-  }
+  if (!apiKey) return [];
   try {
     const res = await fetch("https://api.tavily.com/search", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
+      signal,
       body: JSON.stringify({
         api_key: apiKey,
         query,
         search_depth: "basic",
-        max_results: 5,
+        max_results: 4,
       }),
     });
     if (!res.ok) return [];
     const data = await res.json();
     return (data.results || []).map((r: any) => ({
-      title: String(r.title || "Result"),
+      title: String(r.title || "Source"),
       url: String(r.url || ""),
-      snippet: String(r.content || "").slice(0, 450),
+      snippet: String(r.content || "").slice(0, 400),
     }));
   } catch {
     return [];
   }
 }
 
-async function runYouTubeSearch(query: string) {
+async function runYouTubeSearch(query: string, signal: AbortSignal) {
   const apiKey = process.env.YOUTUBE_API_KEY;
   if (!apiKey) return [];
 
   const cacheKey = query.trim().toLowerCase();
   const cached = youtubeCache.get(cacheKey);
-  if (cached && cached.expires > Date.now()) {
-    return cached.data;
-  }
+  if (cached && cached.expires > Date.now()) return cached.data;
 
   try {
     const params = new URLSearchParams({
@@ -107,7 +99,8 @@ async function runYouTubeSearch(query: string) {
       key: apiKey,
     });
     const res = await fetch(
-      `https://www.googleapis.com/youtube/v3/search?${params.toString()}`
+      `https://www.googleapis.com/youtube/v3/search?${params.toString()}`,
+      { signal }
     );
     if (!res.ok) return [];
     const data = await res.json();
@@ -134,174 +127,247 @@ async function runYouTubeSearch(query: string) {
 }
 
 export async function POST(req: NextRequest) {
+  const encoder = new TextEncoder();
+  let body: any;
   try {
-    const geminiKey = process.env.GEMINI_API_KEY;
-    if (!geminiKey) {
-      return NextResponse.json(
-        { error: "GEMINI_API_KEY is missing in Vercel Environment Variables." },
-        { status: 500 }
-      );
-    }
+    body = await req.json();
+  } catch {
+    return new Response("Invalid JSON", { status: 400 });
+  }
 
-    const ai = new GoogleGenAI({ apiKey: geminiKey });
-    const {
-      messages,
-      gameFocus = "gta6",
-      includeVideos = true,
-      needTitle = false,
-    } = await req.json();
+  const geminiKey = process.env.GEMINI_API_KEY;
+  if (!geminiKey) {
+    return new Response(
+      JSON.stringify({ type: "error", error: "GEMINI_API_KEY is missing." }) + "\n",
+      { status: 500, headers: { "Content-Type": "application/x-ndjson" } }
+    );
+  }
 
-    const focusMap: Record<string, string> = {
-      gta6: "Current focus filter: GTA VI (prioritize Leonida, Vice City, Jason & Lucia, and GTA 6 news/guides).",
-      gta5: "Current focus filter: GTA V & GTA Online (heists, businesses, cars, Cayo Perico, Story Mode).",
-      classic: "Current focus filter: Classic GTA titles (GTA IV, San Andreas, Vice City, GTA III, LCS/VCS).",
-      all: "Current focus filter: All GTA games.",
-    };
+  const {
+    messages,
+    gameFocus = "gta6",
+    includeVideos = true,
+    needTitle = false,
+  } = body;
 
-    const recentMessages = Array.isArray(messages) ? messages.slice(-14) : [];
-    const firstUserText = String(recentMessages[0]?.content || "").trim();
+  const focusMap: Record<string, string> = {
+    gta6: "Focus filter: GTA VI.",
+    gta5: "Focus filter: GTA V & GTA Online.",
+    classic: "Focus filter: Classic GTA games (IV, San Andreas, Vice City, III).",
+    all: "Focus filter: All GTA games.",
+  };
 
-    // Start auto-title generation in parallel on the first message
-    const titlePromise =
-      needTitle && firstUserText
-        ? ai.models
-            .generateContent({
-              model: "gemini-3.5-flash-lite",
-              contents: `Generate a punchy 3 to 5 word chat title for this GTA question. Output ONLY the title without quotes or punctuation:\n\n${firstUserText.slice(0, 250)}`,
-            })
-            .then(
-              (r) =>
-                r.text
-                  ?.trim()
-                  .replace(/^["']|["'.!?]+$/g, "")
-                  .slice(0, 48) || undefined
-            )
-            .catch(() => undefined)
-        : Promise.resolve(undefined);
+  const recentMessages = Array.isArray(messages) ? messages.slice(-14) : [];
+  const firstUserText = String(recentMessages[0]?.content || "").trim();
 
-    const contents: Content[] = recentMessages.map((m: any) => ({
-      role: m.role === "model" ? "model" : "user",
-      parts: [
-        ...(m.images || []).map((img: any) => ({
-          inlineData: {
-            mimeType: img.mimeType || "image/jpeg",
-            data: img.base64,
-          },
-        })),
-        { text: m.content?.trim() || "Analyze the attached image." },
-      ],
-    }));
+  const contents: Content[] = recentMessages.map((m: any) => ({
+    role: m.role === "model" ? "model" : "user",
+    parts: [
+      ...(m.images || []).map((img: any) => ({
+        inlineData: {
+          mimeType: img.mimeType || "image/jpeg",
+          data: img.base64,
+        },
+      })),
+      { text: m.content?.trim() || "Analyze the attached image." },
+    ],
+  }));
 
-    const tools = [
-      {
-        functionDeclarations: includeVideos
-          ? [searchWebDecl, searchVideosDecl]
-          : [searchWebDecl],
-      },
-    ];
+  const tools = [
+    {
+      functionDeclarations: includeVideos
+        ? [searchWebDecl, searchVideosDecl]
+        : [searchWebDecl],
+    },
+  ];
 
-    const collectedSources: { title: string; url: string }[] = [];
-    const collectedVideos: any[] = [];
-    let modelIndex = 0;
+  const ai = new GoogleGenAI({ apiKey: geminiKey });
 
-    const callModel = async () => {
-      while (modelIndex < MODELS.length) {
+  const stream = new ReadableStream({
+    async start(controller) {
+      let closed = false;
+      const send = (payload: unknown) => {
+        if (closed || req.signal.aborted) return;
         try {
-          return await ai.models.generateContent({
-            model: MODELS[modelIndex],
-            contents,
-            config: {
-              systemInstruction: `${SYSTEM_PROMPT}\n${focusMap[gameFocus] || focusMap.gta6}`,
-              tools,
-            },
-          });
-        } catch (err: any) {
-          const status = err?.status || err?.code;
-          if (
-            (status === 429 || status === 404 || status === 503) &&
-            modelIndex < MODELS.length - 1
-          ) {
-            modelIndex++;
-            continue;
+          controller.enqueue(encoder.encode(JSON.stringify(payload) + "\n"));
+        } catch {
+          closed = true;
+        }
+      };
+
+      const titlePromise =
+        needTitle && firstUserText
+          ? ai.models
+              .generateContent({
+                model: "gemini-3.5-flash-lite",
+                contents: `Create a clean 3 to 5 word title for this GTA question. Return ONLY the title without quotes:\n\n${firstUserText.slice(0, 220)}`,
+              })
+              .then(
+                (r) =>
+                  r.text
+                    ?.trim()
+                    .replace(/^["']|["'.!?]+$/g, "")
+                    .slice(0, 48) || undefined
+              )
+              .catch(() => undefined)
+          : Promise.resolve(undefined);
+
+      try {
+        const collectedSources: { title: string; url: string }[] = [];
+        const collectedVideos: any[] = [];
+        let modelIndex = 0;
+
+        const callStreamModel = async () => {
+          while (modelIndex < MODELS.length) {
+            const model = MODELS[modelIndex];
+            try {
+              return await ai.models.generateContentStream({
+                model,
+                contents,
+                config: {
+                  systemInstruction: `${SYSTEM_PROMPT}\n${focusMap[gameFocus] || focusMap.gta6}`,
+                  tools,
+                  ...(model === "gemini-3.8-flash"
+                    ? { thinkingConfig: { thinkingLevel: ThinkingLevel.LOW } }
+                    : {}),
+                },
+              });
+            } catch (err: any) {
+              const status = err?.status || err?.code;
+              if (
+                (status === 429 || status === 404 || status === 503) &&
+                modelIndex < MODELS.length - 1
+              ) {
+                modelIndex++;
+                continue;
+              }
+              throw err;
+            }
           }
-          throw err;
+          throw new Error("Free models are temporarily busy. Please try again.");
+        };
+
+        for (let step = 0; step < 3; step++) {
+          if (req.signal.aborted) break;
+
+          const modelStream = await callStreamModel();
+          const stepParts: any[] = [];
+          const stepCalls: any[] = [];
+
+          for await (const chunk of modelStream) {
+            if (req.signal.aborted) break;
+
+            const parts = chunk.candidates?.[0]?.content?.parts;
+            if (parts?.length) stepParts.push(...parts);
+            if (chunk.functionCalls?.length) stepCalls.push(...chunk.functionCalls);
+
+            if (chunk.text) {
+              send({ type: "delta", text: chunk.text });
+            }
+          }
+
+          if (req.signal.aborted || stepCalls.length === 0) break;
+
+          if (stepParts.length > 0) {
+            contents.push({ role: "model", parts: stepParts });
+          }
+
+          const hasWeb = stepCalls.some((c) => c.name === "search_web");
+          const hasVid = stepCalls.some((c) => c.name === "search_videos");
+          send({
+            type: "status",
+            text:
+              hasWeb && hasVid
+                ? "Searching web & videos..."
+                : hasVid
+                ? "Finding video guides..."
+                : "Searching the web...",
+          });
+
+          const toolResponseParts = await Promise.all(
+            stepCalls.map(async (call) => {
+              const args = (call.args || {}) as Record<string, string>;
+
+              if (call.name === "search_web") {
+                const results = await runTavilySearch(
+                  args.query || "GTA 6",
+                  req.signal
+                );
+                results.forEach((r: any) => {
+                  if (r.url && !collectedSources.some((s) => s.url === r.url)) {
+                    collectedSources.push({ title: r.title, url: r.url });
+                  }
+                });
+                return {
+                  functionResponse: { name: call.name, response: { results } },
+                };
+              }
+
+              if (call.name === "search_videos") {
+                const videos = await runYouTubeSearch(
+                  args.query || "GTA 6",
+                  req.signal
+                );
+                videos.forEach((v: any) => {
+                  if (!collectedVideos.some((x) => x.videoId === v.videoId)) {
+                    collectedVideos.push(v);
+                  }
+                });
+                return {
+                  functionResponse: { name: call.name, response: { videos } },
+                };
+              }
+
+              return {
+                functionResponse: {
+                  name: call.name ?? "unknown",
+                  response: { error: "Unknown tool" },
+                },
+              };
+            })
+          );
+
+          if (req.signal.aborted) break;
+
+          send({
+            type: "meta",
+            sources: collectedSources.slice(0, 5),
+            videos: collectedVideos.slice(0, 3),
+          });
+
+          contents.push({ role: "user", parts: toolResponseParts });
+        }
+
+        if (!req.signal.aborted) {
+          const title = await titlePromise;
+          if (title) send({ type: "meta", title });
+        }
+      } catch (err: any) {
+        if (!req.signal.aborted) {
+          const msg = String(err?.message || "Unexpected error");
+          send({
+            type: "error",
+            error:
+              msg.includes("403") || msg.toLowerCase().includes("free tier")
+                ? "Google AI Studio returned 403 (Free Tier Unavailable). Try a key from another Gmail account."
+                : msg,
+          });
+        }
+      } finally {
+        if (!closed) {
+          closed = true;
+          try {
+            controller.close();
+          } catch {}
         }
       }
-      throw new Error("All free Gemini models are temporarily busy. Try again shortly.");
-    };
+    },
+  });
 
-    let response = await callModel();
-
-    for (let step = 0; step < 3 && response.functionCalls?.length; step++) {
-      if (response.candidates?.[0]?.content) {
-        contents.push(response.candidates[0].content);
-      }
-
-      const toolResponseParts = await Promise.all(
-        response.functionCalls.map(async (call) => {
-          const args = (call.args || {}) as Record<string, string>;
-
-          if (call.name === "search_web") {
-            const results = await runTavilySearch(args.query || "GTA 6");
-            results.forEach((r: any) => {
-              if (r.url && !collectedSources.some((s) => s.url === r.url)) {
-                collectedSources.push({ title: r.title, url: r.url });
-              }
-            });
-            return {
-              functionResponse: { name: call.name, response: { results } },
-            };
-          }
-
-          if (call.name === "search_videos") {
-            const videos = await runYouTubeSearch(args.query || "GTA 6");
-            videos.forEach((v: any) => {
-              if (!collectedVideos.some((x) => x.videoId === v.videoId)) {
-                collectedVideos.push(v);
-              }
-            });
-            return {
-              functionResponse: { name: call.name, response: { videos } },
-            };
-          }
-
-          return {
-            functionResponse: {
-              name: call.name ?? "unknown",
-              response: { error: "Unknown tool" },
-            },
-          };
-        })
-      );
-
-      contents.push({ role: "user", parts: toolResponseParts });
-      response = await callModel();
-    }
-
-    const title = await titlePromise;
-
-    return NextResponse.json({
-      text:
-        response.text ||
-        "I hit a dead end in Vice City—try asking that slightly differently!",
-      sources: collectedSources.slice(0, 6),
-      videos: collectedVideos.slice(0, 3),
-      title,
-    });
-  } catch (err: any) {
-    console.error("GrandGPT API Error:", err);
-    const msg = String(err?.message || "Unexpected server error");
-
-    if (msg.includes("403") || msg.toLowerCase().includes("free tier")) {
-      return NextResponse.json(
-        {
-          error:
-            "Your Google AI Studio project returned 403 (Free Tier Unavailable). Try generating a key on a different Gmail account in Google AI Studio.",
-        },
-        { status: 403 }
-      );
-    }
-
-    return NextResponse.json({ error: msg }, { status: 500 });
-  }
+  return new Response(stream, {
+    headers: {
+      "Content-Type": "application/x-ndjson; charset=utf-8",
+      "Cache-Control": "no-cache, no-transform",
+    },
+  });
 }
